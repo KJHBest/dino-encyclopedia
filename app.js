@@ -899,10 +899,19 @@
   // 오프라인 저장
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     window.addEventListener("load", async () => {
-      await navigator.serviceWorker.register("sw.js");
-      const reg = await navigator.serviceWorker.ready;
-      // 보는 데 방해되지 않게 조금 있다가 큰 사진을 받아 둬요
-      setTimeout(() => reg.active && reg.active.postMessage("fill"), 6000);
+      const reg = await navigator.serviceWorker.register("sw.js");
+      // 작은 그림까지 설치가 끝나면, 보는 데 방해되지 않게 조금 있다가 큰 사진을 받아 둬요.
+      // 새 버전이 온 날에는 옛 버전의 저장 공간이 곧 지워지니까, 가장 새로운 버전에게 부탁해요.
+      let asked = null;
+      const ask = (w) => {
+        if (!w || w === asked) return;
+        asked = w;
+        const fill = () => setTimeout(() => w.state !== "redundant" && w.postMessage("fill"), 6000);
+        if (w.state === "installing") w.addEventListener("statechange", fill, { once: true });
+        else fill();
+      };
+      ask(reg.installing || reg.waiting || reg.active);
+      reg.addEventListener("updatefound", () => ask(reg.installing));
     });
   }
 

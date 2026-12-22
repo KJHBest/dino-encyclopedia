@@ -685,14 +685,25 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) speec
 
 // 오프라인 저장 (홈 화면 앱): 이 기기가 실제로 쓴 파일과, 아직 안 본 공룡·탈것 파일을 받아 둬요
 const canStore = "serviceWorker" in navigator && location.protocol !== "file:" && !q.has("hold");
-if (canStore) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
+const registered = canStore && new Promise((done) => window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").then(done, () => {})));
 async function storeOffline() {
   if (!canStore) return;
-  const reg = await navigator.serviceWorker.ready;
+  const reg = await registered;
   const urls = performance.getEntriesByType("resource").map((e) => e.name).filter((u) => u.startsWith(location.origin) && /\/(models|images)\//.test(u));
   for (const kind of Object.keys(VEHICLES)) urls.push(`${CARS}/${kind}.glb`, `${CARS}/${kind}.webp`);
   for (const d of PARK_DINOS) urls.push(`models/dino/${d.id}_lo.glb`, `models/dino/${d.id}_lo.webp`, thumb(d.id));
-  if (reg.active) reg.active.postMessage([...new Set(urls.map((u) => new URL(u, location.href).href))]);
+  const list = [...new Set(urls.map((u) => new URL(u, location.href).href))];
+  // 새 버전이 온 날에는 옛 버전의 저장 공간이 곧 지워지니까, 가장 새로운 버전에게 부탁해요
+  let asked = null;
+  const ask = (w) => {
+    if (!w || w === asked) return;
+    asked = w;
+    const send = () => w.state !== "redundant" && w.postMessage(list);
+    if (w.state === "installing") w.addEventListener("statechange", send, { once: true });
+    else send();
+  };
+  ask(reg.installing || reg.waiting || reg.active);
+  reg.addEventListener("updatefound", () => ask(reg.installing));
 }
 
 // 개발 확인용
