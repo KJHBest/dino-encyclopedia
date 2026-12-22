@@ -1,7 +1,6 @@
 // 한국어 읽어주기 (공룡 백과사전에서 쓰던 아이패드 대비 방법 그대로)
-const isIOS =
-  /iphone|ipad|ipod/i.test(navigator.userAgent) ||
-  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+import { isIOS } from "./device.js";
+
 const ok = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
 let voice = null;
 let timer = 0;
@@ -23,7 +22,6 @@ if (ok) {
 
 export const speech = {
   ok,
-  isIOS,
   rate: 1,
   setHelp(fn) { onHelp = fn; },
 

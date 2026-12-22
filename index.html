@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>공룡 백과사전 🦖</title>
-  <meta name="description" content="사진과 음성으로 만나는 어린이 공룡 백과사전" />
-  <meta name="theme-color" content="#2f7d4f" />
+  <meta name="description" content="실제 사진 같은 그림과 음성으로 만나는 공룡 200종 백과사전" />
+  <meta name="theme-color" content="#12291d" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦖</text></svg>" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
@@ -13,53 +13,73 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="공룡 백과" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="stylesheet" href="style.css?v=7" />
+  <link rel="stylesheet" href="style.css?v=8" />
 </head>
 <body>
   <!-- 처음 화면: 백과사전 / 테마파크 고르기 -->
   <div id="menu" class="menu">
-    <h1 class="menu-title"><span aria-hidden="true">🦖</span> 공룡 나라 <span aria-hidden="true">🦕</span></h1>
-    <p class="menu-sub">어디로 갈까요?</p>
-    <div class="menu-cards">
-      <button id="menu-book" class="menu-card" type="button">
-        <img src="images/thumb/triceratops_wide.webp" alt="" />
-        <span class="menu-name">📚 공룡 백과사전</span>
-        <span class="menu-desc">공룡 100마리 사진과 이야기</span>
-      </button>
-      <a id="menu-park" class="menu-card" href="park/">
-        <img src="images/menu_park.webp" alt="" />
-        <span class="menu-name">🚙 공룡 테마파크</span>
-        <span class="menu-desc">지프 타고 3D 공룡 찾기</span>
-      </a>
+    <div class="menu-in">
+      <h1 class="menu-title">공룡 나라</h1>
+      <p class="menu-sub">어디로 갈까요?</p>
+      <div class="menu-cards">
+        <button id="menu-book" class="menu-card" type="button">
+          <img src="images/menu_book.webp?v=8" alt="" />
+          <span class="menu-name">📚 공룡 백과사전</span>
+          <span class="menu-desc">공룡 <b class="n-all">200</b>종의 사진과 이야기</span>
+        </button>
+        <a id="menu-park" class="menu-card" href="park/">
+          <img src="images/menu_park.webp?v=8" alt="" />
+          <span class="menu-name">🚙 공룡 테마파크</span>
+          <span class="menu-desc">차 타고 넓은 섬에서 공룡 찾기</span>
+        </a>
+      </div>
     </div>
   </div>
+
   <header class="top">
     <div class="top-inner">
       <h1 class="logo"><span aria-hidden="true">🦖</span> 공룡 백과사전</h1>
+      <nav class="views" aria-label="보는 방법">
+        <button type="button" data-view="photos" aria-pressed="true">🖼️ <span>사진</span></button>
+        <button type="button" data-view="map" aria-pressed="false">🗺️ <span>세계 지도</span></button>
+        <button type="button" data-view="time" aria-pressed="false">⏳ <span>시대 여행</span></button>
+        <button type="button" data-view="size" aria-pressed="false">📏 <span>크기 비교</span></button>
+      </nav>
       <div class="tools">
         <label class="search">
           <span class="sr-only">공룡 이름 검색</span>
-          <input id="search" type="search" placeholder="공룡 이름 찾기 (예: 티라노)" autocomplete="off" />
+          <input id="search" type="search" placeholder="공룡 이름 찾기 (예: 티라노, ㅌㄹㄴ, 몽골)" autocomplete="off" />
         </label>
-        <button id="random" class="btn btn-accent" type="button">🎲 랜덤 공룡</button>
-        <button id="to-menu" class="btn btn-park" type="button">🏠 처음 화면</button>
+        <button id="random" class="btn btn-accent" type="button" aria-label="아무 공룡이나 보기">🎲 <span>아무거나</span></button>
+        <button id="to-menu" class="btn btn-glass" type="button" aria-label="처음 화면">🏠</button>
       </div>
     </div>
   </header>
 
   <main class="wrap">
-    <section class="filters" aria-label="필터">
-      <div class="chip-row" role="group" aria-label="시대">
-        <span class="chip-label">시대</span>
-        <div id="era-chips" class="chips"></div>
+    <!-- 오늘의 공룡 -->
+    <section id="today" class="today" aria-label="오늘의 공룡">
+      <img id="today-img" alt="" />
+      <div class="today-text">
+        <p class="today-tag">⭐ 오늘의 공룡</p>
+        <h2 id="today-name"></h2>
+        <p id="today-desc"></p>
+        <div class="today-btns">
+          <button id="today-open" class="btn btn-accent btn-big" type="button">자세히 보기</button>
+          <button id="today-speak" class="btn btn-speak btn-big" type="button">🔊 읽어주기</button>
+        </div>
       </div>
-      <div class="chip-row" role="group" aria-label="식성">
-        <span class="chip-label">식성</span>
-        <div id="diet-chips" class="chips"></div>
-      </div>
-      <div class="chip-row" role="group" aria-label="읽는 속도">
-        <span class="chip-label">읽기 속도</span>
-        <div id="speed-chips" class="chips"></div>
+    </section>
+
+    <section class="filters" aria-label="골라 보기">
+      <div id="group-chips" class="groups" role="group" aria-label="공룡 무리"></div>
+      <div class="picks">
+        <div id="era-chips" class="seg" role="group" aria-label="시대"></div>
+        <div id="diet-chips" class="seg" role="group" aria-label="먹이"></div>
+        <label class="pick"><span class="sr-only">사는 곳</span><select id="region"></select></label>
+        <label class="pick"><span class="sr-only">순서</span><select id="sort"></select></label>
+        <label class="pick" id="speed-pick"><span class="sr-only">읽는 속도</span><select id="speed"></select></label>
+        <button id="clear" class="pick-clear" type="button" hidden>✕ 모두 보기</button>
       </div>
     </section>
 
@@ -72,6 +92,24 @@
     <p id="count" class="count" aria-live="polite"></p>
 
     <ul id="grid" class="grid"></ul>
+
+    <!-- 세계 지도 -->
+    <section id="view-map" class="view-map" hidden>
+      <div class="map-box"><div id="map" class="map"><img src="images/world.webp?v=8" alt="세계 지도" /></div></div>
+      <div id="map-list" class="map-list"></div>
+    </section>
+
+    <!-- 시대 여행 -->
+    <section id="view-time" class="view-time" hidden></section>
+
+    <!-- 크기 비교 -->
+    <section id="view-size" class="view-size" hidden>
+      <div class="size-tools">
+        <p>한 줄 안에서는 모두 같은 비율이에요. 맨 앞의 어린이와 비교해 보고, 옆으로 밀어 보세요!</p>
+      </div>
+      <div id="stage" class="stage"></div>
+    </section>
+
     <p id="empty" class="empty" hidden>🔍 찾는 공룡이 없어요. 다른 이름으로 찾아볼까요?</p>
   </main>
 
@@ -79,20 +117,40 @@
     <div class="v-bg"></div>
     <button class="v-round v-back" type="button" aria-label="목록으로 돌아가기" data-close>←</button>
     <button id="d-toggle" class="v-round v-toggle" type="button" aria-label="설명 숨기기" aria-pressed="false">🖼️</button>
+    <button id="d-3d" class="v-3d" type="button" hidden>🔄 3D로 돌려 보기</button>
     <section class="v-panel">
       <div class="v-scroll">
         <p id="d-note" class="tag tag-note" hidden></p>
         <h2 id="d-name"></h2>
         <p class="v-sub"><span id="d-latin" class="latin"></span> · <span id="d-era-tag"></span></p>
-        <div class="v-sec"><h3>이름의 뜻</h3><p id="d-meaning"></p></div>
-        <div class="v-sec"><h3>어떤 공룡일까?</h3><p id="d-desc"></p></div>
-        <div class="v-sec v-facts">
-          <div><h3>살았던 시대</h3><p id="d-era"></p></div>
-          <div><h3>먹이</h3><p id="d-diet"></p></div>
-          <div><h3>크기</h3><p id="d-size"></p></div>
-          <div><h3>발견 장소</h3><p id="d-place"></p></div>
-        </div>
         <button id="d-speak" class="btn btn-speak btn-big" type="button">🔊 읽어주기</button>
+        <div class="v-sec"><h3>이름의 뜻</h3><p id="d-meaning"></p></div>
+        <div class="v-sec"><h3 id="d-what">어떤 공룡일까?</h3><p id="d-desc"></p></div>
+        <div class="v-sec">
+          <h3>얼마나 클까?</h3>
+          <div id="d-scale" class="scale"></div>
+          <p id="d-compare" class="v-compare"></p>
+        </div>
+        <div class="v-sec v-facts">
+          <div><h3>크기</h3><p id="d-size"></p></div>
+          <div><h3>몸무게</h3><p id="d-kg"></p></div>
+          <div><h3>먹이</h3><p id="d-diet"></p></div>
+          <div><h3>무리</h3><p id="d-group"></p></div>
+        </div>
+        <div class="v-sec">
+          <h3>언제 살았을까?</h3>
+          <div class="era-bar" aria-hidden="true"><i style="flex:51">트라이아스기</i><i style="flex:56">쥐라기</i><i style="flex:79">백악기</i><b id="d-bar"></b></div>
+          <p id="d-era"></p>
+        </div>
+        <div class="v-sec">
+          <h3>어디서 발견됐을까?</h3>
+          <div class="mini-map"><img src="images/world.webp?v=8" alt="" loading="lazy" /><b id="d-pin"></b></div>
+          <p id="d-place"></p>
+        </div>
+        <div class="v-sec">
+          <h3>비슷한 친구들</h3>
+          <div id="d-friends" class="friends"></div>
+        </div>
         <button id="d-auto" class="btn btn-auto btn-big" type="button" aria-pressed="false">▶ 계속 넘기며 읽기</button>
         <a id="d-wiki" class="wiki" href="#" target="_blank" rel="noopener">위키백과에서 더 알아보기 ↗</a>
       </div>
@@ -103,13 +161,28 @@
         <button id="d-search" type="button" aria-label="공룡 찾기">🔍</button>
       </nav>
     </section>
+    <!-- 3D로 돌려 보기 -->
+    <div id="v3d" class="v3d" hidden>
+      <canvas id="v3d-canvas" aria-label="공룡 3D 모델"></canvas>
+      <p id="v3d-msg" class="v3d-msg">🥚 공룡이 알에서 나오는 중…</p>
+      <div class="v3d-bar">
+        <button type="button" class="btn" data-act="idle">🧍 쉬기</button>
+        <button type="button" class="btn" data-act="walk">🚶 걷기</button>
+        <button type="button" class="btn" data-act="run">🏃 달리기</button>
+        <button type="button" class="btn" data-act="eat">🍽️ 먹기</button>
+        <button type="button" class="btn btn-accent" id="v3d-close">✕ 닫기</button>
+      </div>
+      <p class="v3d-hint">손가락으로 끌면 돌아가고, 두 손가락으로 벌리면 커져요</p>
+    </div>
   </dialog>
 
   <footer class="foot">
-    <p>그림은 AI(Codex)로 그린 상상도예요. 실제 공룡의 색은 아직 아무도 몰라요!</p>
+    <p>사진처럼 보이지만 모두 AI로 만든 상상도예요. 실제 공룡의 색은 거의 아무도 몰라요!</p>
   </footer>
 
-  <script src="data.js?v=7"></script>
-  <script src="app.js?v=7"></script>
+  <script src="data.js?v=8"></script>
+  <script src="images/cut/cuts.js?v=8"></script>
+  <script src="park/models/dino/list.js?v=8"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
